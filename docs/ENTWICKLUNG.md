@@ -1,7 +1,9 @@
 # filestead_reader - Markdown- und HTML-Leseansicht für Nextcloud
 
-Store-Name seit 1.0.0 (2026-10-23): **Markdown and HTML Reader** (deutsch
-"Markdown- und HTML-Leseansicht"), Kennung weiterhin `filestead_reader`, Autor Razluhk. Die App ist eine Leseansicht, kein Universalbetrachter: Markdown und HTML
+Name seit der Umbenennung unter die Dachmarke Filestead: **Filestead Reader** (deutsch
+"Filestead Leseansicht"), Kennung `filestead_reader`, Autor Razluhk. Davor, seit 1.0.0
+(2026-10-23): **Markdown and HTML Reader** (deutsch "Markdown- und HTML-Leseansicht"),
+Kennung `html_viewer`. Die App ist eine Leseansicht, kein Universalbetrachter: Markdown und HTML
 werden auf dem Server gesetzt und ohne Skripte gezeigt.
 
 Nextcloud liefert HTML-Dateien bewusst nur als Download aus. Würde eine
@@ -340,7 +342,7 @@ App-Version gecachte JS/CSS-Datei aus.
 ## Auf der Teststation ausrollen (:8082, Docker CE in WSL)
 
 ```bash
-wsl -d Ubuntu -- bash -lc 'rm -rf /tmp/hvdep && mkdir -p /tmp/hvdep && cp -r /mnt/f/Programme/filestead-reader/filestead_reader /tmp/hvdep/filestead_reader && rm -rf /tmp/hvdep/filestead_reader/node_modules && docker exec nextcloud-test-app rm -rf /var/www/html/custom_apps/filestead_reader && docker cp /tmp/hvdep/filestead_reader nextcloud-test-app:/var/www/html/custom_apps/filestead_reader && docker exec nextcloud-test-app chown -R www-data:www-data /var/www/html/custom_apps/filestead_reader && docker exec -u www-data nextcloud-test-app php occ app:enable filestead_reader'
+wsl -d Ubuntu -- bash -lc 'rm -rf /tmp/hvdep && mkdir -p /tmp/hvdep && cp -r /mnt/f/Programme/html-viewer/filestead_reader /tmp/hvdep/filestead_reader && rm -rf /tmp/hvdep/filestead_reader/node_modules && docker exec nextcloud-test-app rm -rf /var/www/html/custom_apps/filestead_reader && docker cp /tmp/hvdep/filestead_reader nextcloud-test-app:/var/www/html/custom_apps/filestead_reader && docker exec nextcloud-test-app chown -R www-data:www-data /var/www/html/custom_apps/filestead_reader && docker exec -u www-data nextcloud-test-app php occ app:enable filestead_reader'
 ```
 
 `custom_apps` ist Pflicht, `apps` ist nicht beschreibbar. Nach einer geänderten
@@ -367,7 +369,7 @@ verketten oder als Datei hineinkopieren.
 Danach der Smoke-Test:
 
 ```bash
-wsl -d Ubuntu -- bash -lc 'docker cp /mnt/f/Programme/filestead-reader/scripts/smoke_teststation.sh nextcloud-test-app:/tmp/smoke.sh && docker exec nextcloud-test-app sh /tmp/smoke.sh'
+wsl -d Ubuntu -- bash -lc 'docker cp /mnt/f/Programme/html-viewer/scripts/smoke_teststation.sh nextcloud-test-app:/tmp/smoke.sh && docker exec nextcloud-test-app sh /tmp/smoke.sh'
 ```
 
 ## Prüfstand
@@ -420,7 +422,7 @@ Store-Bildschirmfotos (1280 x 860) liegen in `docs/screenshots/`:
 `leseansicht-hell.png`, `leseansicht-dunkel.png` (Markdown-Leseansicht mit
 Kopfdaten, Inhaltsverzeichnis, Tabelle, Aufgaben) und `html-original.png`
 (HTML im Original-Modus). Stand 1.0.0 (2026-10-24): Tarball
-`dist/filestead_reader-1.0.0.tar.gz` (688 KB), frisch auf :8082 installiert, Smoke
+`dist/html_viewer-1.0.0.tar.gz` (688 KB), frisch auf :8082 installiert, Smoke
 69/69, PHP 35 + 146 + 15, vitest 51.
 
 Die Oberflächentexte sind seit der Store-Vorbereitung englische Quellstrings
