@@ -1,0 +1,14 @@
+# Systempakete, die diese App auf dem Server erwartet.
+#
+# Eine Zeile je Paket, Namen wie sie apt-get kennt. Kommentare beginnen mit #.
+# Installiert wird sie mit scripts/install_requirements.sh, das die Datei liest.
+#
+# Die PHP-Abhaengigkeiten stehen NICHT hier, die liegen fertig im Ordner
+# composer/ und brauchen nichts vom Server.
+#
+# optional: fehlt das Paket, laeuft die App weiter, nur die genannte Funktion
+#           fehlt. pflicht: ohne das Paket geht die App nicht.
+
+# optional - zeichnet ```dot-Bloecke zu Diagrammen. Ohne Graphviz bleibt so
+# ein Block ein hervorgehobener Codeblock, sonst aendert sich nichts.
+graphviz
