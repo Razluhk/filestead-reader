@@ -16,16 +16,16 @@ ID=$(curl -s -u admin:admin -X PROPFIND -H 'Depth: 0' -H 'Content-Type: applicat
 echo "fileid=$ID"
 
 echo "--- A: mode as array (expect 400, not 500) ---"
-curl -s -o /dev/null -w 'status=%{http_code}\n' -u admin:admin "http://localhost/apps/html_viewer/document/$ID?mode[]=x"
+curl -s -o /dev/null -w 'status=%{http_code}\n' -u admin:admin "http://localhost/apps/filestead_reader/document/$ID?mode[]=x"
 
 echo "--- B: empty mode ---"
-curl -s -o /dev/null -w 'status=%{http_code}\n' -u admin:admin "http://localhost/apps/html_viewer/document/$ID?mode="
+curl -s -o /dev/null -w 'status=%{http_code}\n' -u admin:admin "http://localhost/apps/filestead_reader/document/$ID?mode="
 
 echo "--- C: raw csp header ---"
-curl -s -i -u admin:admin "http://localhost/apps/html_viewer/document/$ID?mode=original" | grep -i '^content-security-policy'
+curl -s -i -u admin:admin "http://localhost/apps/filestead_reader/document/$ID?mode=original" | grep -i '^content-security-policy'
 
 echo "--- D: anonymous status ---"
-curl -s -o /dev/null -w 'status=%{http_code}\n' "http://localhost/apps/html_viewer/document/$ID?mode=original"
+curl -s -o /dev/null -w 'status=%{http_code}\n' "http://localhost/apps/filestead_reader/document/$ID?mode=original"
 
 echo "--- E: registered viewer mimes (server side sanity) ---"
 curl -sf -u admin:admin -X DELETE "http://localhost/remote.php/dav/files/admin/$NAME" > /dev/null

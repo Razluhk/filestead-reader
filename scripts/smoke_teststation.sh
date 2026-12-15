@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Razluhk
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Smoke test for the html_viewer app, run INSIDE the Nextcloud container:
+# Smoke test for the filestead_reader app, run INSIDE the Nextcloud container:
 #   docker cp scripts/smoke_teststation.sh nextcloud-test-app:/tmp/
 #   docker exec nextcloud-test-app sh /tmp/smoke_teststation.sh
 #
@@ -14,15 +14,15 @@ set -e
 BASE="${SMOKE_BASE:-http://localhost}"
 USER="${SMOKE_USER:-admin}"
 PASS="${SMOKE_PASS:-admin}"
-NAME="html-viewer-smoke.html"
+NAME="filestead-reader-smoke.html"
 FAILURES=0
 
 # Every file this run uploads. The run deletes each one where it is used, but
 # an abort in between would leave it in the account, and the next run would
 # then measure leftovers, so the list is swept again on the way out.
-SMOKE_FILES="html-viewer-smoke.html html-viewer-smoke.md html-viewer-smoke.png
-html-viewer-smoke-big.md html-viewer-smoke-diagrams.md html-viewer-smoke-lines.md
-html-viewer-smoke-htmllabel.md"
+SMOKE_FILES="filestead-reader-smoke.html filestead-reader-smoke.md filestead-reader-smoke.png
+filestead-reader-smoke-big.md filestead-reader-smoke-diagrams.md filestead-reader-smoke-lines.md
+filestead-reader-smoke-htmllabel.md"
 
 sweep() {
     for LEFTOVER in $SMOKE_FILES; do
@@ -75,7 +75,7 @@ FILEID=$(printf '%s' "$PROPFIND" | sed -n 's/.*<oc:fileid>\([0-9]*\)<\/oc:fileid
 check "$([ -n "$FILEID" ] && echo 0 || echo 1)" "file id resolved ($FILEID)"
 
 fetch() {
-    curl -s -i -u "$USER:$PASS" "$BASE/apps/html_viewer/document/$1?mode=$2"
+    curl -s -i -u "$USER:$PASS" "$BASE/apps/filestead_reader/document/$1?mode=$2"
 }
 
 ORIGINAL=$(fetch "$FILEID" original)
@@ -101,8 +101,8 @@ check "$(contains "$CLEAN" 'Ueberschrift')" "clean mode keeps the heading"
 
 # --- markdown -------------------------------------------------------------
 
-MDNAME="html-viewer-smoke.md"
-IMGNAME="html-viewer-smoke.png"
+MDNAME="filestead-reader-smoke.md"
+IMGNAME="filestead-reader-smoke.png"
 
 # A 1x1 png, so the image embedding has something real to find.
 printf '\211PNG\r\n\032\n\0\0\0\015IHDR\0\0\0\001\0\0\0\001\010\006\0\0\0\037\025\304\211\0\0\0\012IDATx\234c\370\017\0\001\001\001\0\030\335\212\333\0\0\0\0IEND\256B`\202' > /tmp/$IMGNAME
@@ -147,7 +147,7 @@ Eine Fussnote[^1] im Text.
 
 [^1]: Die Erklaerung.
 
-![lokal](html-viewer-smoke.png)
+![lokal](filestead-reader-smoke.png)
 ![extern](https://tracker.example/pixel.gif)
 
 <script>document.title = document.cookie</script>
@@ -167,7 +167,7 @@ MDPROP=$(curl -s -u "$USER:$PASS" -X PROPFIND -H 'Depth: 0' \
 MDID=$(printf '%s' "$MDPROP" | sed -n 's/.*<oc:fileid>\([0-9]*\)<\/oc:fileid>.*/\1/p')
 check "$([ -n "$MDID" ] && echo 0 || echo 1)" "markdown file id resolved ($MDID)"
 
-RENDERED=$(curl -s -i -u "$USER:$PASS" "$BASE/apps/html_viewer/document/$MDID?mode=rendered&theme=light")
+RENDERED=$(curl -s -i -u "$USER:$PASS" "$BASE/apps/filestead_reader/document/$MDID?mode=rendered&theme=light")
 check "$(contains "$RENDERED" 'HTTP/1.1 200')" "rendered mode answers 200"
 check "$(contains "$RENDERED" 'content-security-policy: sandbox allow-popups')" "rendered mode sends the sandbox policy"
 check "$(missing "$RENDERED" 'allow-scripts')" "rendered mode never allows scripts"
@@ -201,22 +201,22 @@ else
     check "$(contains "$RENDERED" 'digraph')" "without graphviz the diagram stays visible as source"
 fi
 
-DARK=$(curl -s -i -u "$USER:$PASS" "$BASE/apps/html_viewer/document/$MDID?mode=rendered&theme=dark")
+DARK=$(curl -s -i -u "$USER:$PASS" "$BASE/apps/filestead_reader/document/$MDID?mode=rendered&theme=dark")
 check "$(contains "$DARK" 'color-scheme:dark')" "rendered mode honours the dark theme"
 
-SOURCE=$(curl -s -i -u "$USER:$PASS" "$BASE/apps/html_viewer/document/$MDID?mode=source")
+SOURCE=$(curl -s -i -u "$USER:$PASS" "$BASE/apps/filestead_reader/document/$MDID?mode=source")
 check "$(contains "$SOURCE" 'HTTP/1.1 200')" "source mode answers 200"
 check "$(contains "$SOURCE" 'md-source-numbers')" "source mode renders numbers beside the text"
 check "$(contains "$SOURCE" '&lt;script&gt;')" "source mode escapes the markup"
 check "$(missing "$SOURCE" '<script>document.title')" "source mode emits no live script"
 
-MDBADMODE=$(curl -s -i -u "$USER:$PASS" "$BASE/apps/html_viewer/document/$MDID?mode=clean")
+MDBADMODE=$(curl -s -i -u "$USER:$PASS" "$BASE/apps/filestead_reader/document/$MDID?mode=clean")
 check "$(contains "$MDBADMODE" 'HTTP/1.1 400')" "an html mode is refused for a markdown file"
 
 HTMLBADMODE=$(fetch "$FILEID" rendered)
 check "$(contains "$HTMLBADMODE" 'HTTP/1.1 400')" "a markdown mode is refused for an html file"
 
-MDANON=$(curl -s -i "$BASE/apps/html_viewer/document/$MDID?mode=rendered")
+MDANON=$(curl -s -i "$BASE/apps/filestead_reader/document/$MDID?mode=rendered")
 check "$(missing "$MDANON" '<h1>Ueberschrift</h1>')" "anonymous request does not receive the markdown"
 
 # An image the Text app stored as an attachment: the folder is named after the
@@ -230,7 +230,7 @@ printf '# Anhang\n\n![eingefuegt](.attachments.%s/anhang.png)\n\n![fehlt](docs/g
     "$MDID" > /tmp/$MDNAME
 curl -sf -u "$USER:$PASS" -T /tmp/$MDNAME "$BASE/remote.php/dav/files/$USER/$MDNAME" > /dev/null
 
-ATTACHED=$(curl -s -u "$USER:$PASS" "$BASE/apps/html_viewer/document/$MDID?mode=rendered&theme=light")
+ATTACHED=$(curl -s -u "$USER:$PASS" "$BASE/apps/filestead_reader/document/$MDID?mode=rendered&theme=light")
 check "$(contains "$ATTACHED" 'data:image/png;base64,')" "an image from the Text app attachment folder is embedded"
 check "$(contains "$ATTACHED" 'Bild nicht gefunden: docs/gibtsnicht.png')" "a missing image names the path that could not be found"
 
@@ -244,7 +244,7 @@ echo "cleaned up $MDNAME"
 # --- limits ---------------------------------------------------------------
 
 # A document above 5 MB must be refused with 413, not parsed.
-BIGNAME="html-viewer-smoke-big.md"
+BIGNAME="filestead-reader-smoke-big.md"
 dd if=/dev/zero of=/tmp/big.raw bs=1048576 count=6 2> /dev/null
 tr '\0' 'a' < /tmp/big.raw > /tmp/$BIGNAME
 rm -f /tmp/big.raw
@@ -254,7 +254,7 @@ BIGPROP=$(curl -s -u "$USER:$PASS" -X PROPFIND -H 'Depth: 0' \
     --data '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>' \
     "$BASE/remote.php/dav/files/$USER/$BIGNAME")
 BIGID=$(printf '%s' "$BIGPROP" | sed -n 's/.*<oc:fileid>\([0-9]*\)<\/oc:fileid>.*/\1/p')
-BIG=$(curl -s -i -u "$USER:$PASS" "$BASE/apps/html_viewer/document/$BIGID?mode=rendered")
+BIG=$(curl -s -i -u "$USER:$PASS" "$BASE/apps/filestead_reader/document/$BIGID?mode=rendered")
 check "$(contains "$BIG" 'HTTP/1.1 413')" "a document above 5 MB answers 413"
 check "$(contains "$BIG" 'content-security-policy: sandbox')" "the too-large page is sandboxed as well"
 curl -sf -u "$USER:$PASS" -X DELETE "$BASE/remote.php/dav/files/$USER/$BIGNAME" > /dev/null
@@ -263,7 +263,7 @@ rm -f /tmp/$BIGNAME
 # A document stuffed with diagram blocks must not spawn one Graphviz pair per
 # block without end: the renderer draws at most its per-document budget (20)
 # and leaves the rest as code blocks with a note.
-MANYNAME="html-viewer-smoke-diagrams.md"
+MANYNAME="filestead-reader-smoke-diagrams.md"
 rm -f /tmp/$MANYNAME
 i=0
 while [ $i -lt 25 ]; do
@@ -276,7 +276,7 @@ MANYPROP=$(curl -s -u "$USER:$PASS" -X PROPFIND -H 'Depth: 0' \
     --data '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>' \
     "$BASE/remote.php/dav/files/$USER/$MANYNAME")
 MANYID=$(printf '%s' "$MANYPROP" | sed -n 's/.*<oc:fileid>\([0-9]*\)<\/oc:fileid>.*/\1/p')
-MANY=$(curl -s -u "$USER:$PASS" "$BASE/apps/html_viewer/document/$MANYID?mode=rendered&theme=light")
+MANY=$(curl -s -u "$USER:$PASS" "$BASE/apps/filestead_reader/document/$MANYID?mode=rendered&theme=light")
 DIAGRAMS=$(printf '%s' "$MANY" | grep -oF 'class="md-diagram"' | wc -l)
 check "$([ "$DIAGRAMS" -le 20 ] && [ "$DIAGRAMS" -gt 0 ] && echo 0 || echo 1)" "the diagram budget caps rendering at 20 pictures ($DIAGRAMS drawn)"
 check "$(contains "$MANY" 'md-diagram-failed')" "blocks beyond the budget say so instead of rendering"
@@ -285,7 +285,7 @@ rm -f /tmp/$MANYNAME
 
 # A file that is mostly line breaks used to blow the memory limit in the
 # source view: the markup was a table row per line. It has to answer now.
-LINESNAME="html-viewer-smoke-lines.md"
+LINESNAME="filestead-reader-smoke-lines.md"
 awk 'BEGIN{for(i=0;i<400000;i++)printf "\n"}' > /tmp/$LINESNAME
 curl -sf -u "$USER:$PASS" -T /tmp/$LINESNAME "$BASE/remote.php/dav/files/$USER/$LINESNAME" > /dev/null
 LINESPROP=$(curl -s -u "$USER:$PASS" -X PROPFIND -H 'Depth: 0' \
@@ -293,7 +293,7 @@ LINESPROP=$(curl -s -u "$USER:$PASS" -X PROPFIND -H 'Depth: 0' \
     --data '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>' \
     "$BASE/remote.php/dav/files/$USER/$LINESNAME")
 LINESID=$(printf '%s' "$LINESPROP" | sed -n 's/.*<oc:fileid>\([0-9]*\)<\/oc:fileid>.*/\1/p')
-LINES=$(curl -s -i -u "$USER:$PASS" --max-time 60 "$BASE/apps/html_viewer/document/$LINESID?mode=source")
+LINES=$(curl -s -i -u "$USER:$PASS" --max-time 60 "$BASE/apps/filestead_reader/document/$LINESID?mode=source")
 check "$(contains "$LINES" 'HTTP/1.1 200')" "a file of 400000 line breaks still answers in the source view"
 check "$(contains "$LINES" 'md-source-numbers')" "and it is the real source view, not an error page"
 curl -sf -u "$USER:$PASS" -X DELETE "$BASE/remote.php/dav/files/$USER/$LINESNAME" > /dev/null
@@ -301,7 +301,7 @@ rm -f /tmp/$LINESNAME
 
 # A diagram must not reach the disk through an html label either: the table
 # cell below points at a file of the instance, and Graphviz would draw it in.
-HTMLLBLNAME="html-viewer-smoke-htmllabel.md"
+HTMLLBLNAME="filestead-reader-smoke-htmllabel.md"
 printf '```dot\ndigraph { a [label=<<TABLE><TR><TD><IMG SRC="/var/www/html/core/img/logo/logo.png"/></TD></TR></TABLE>>] }\n```\n' > /tmp/$HTMLLBLNAME
 curl -sf -u "$USER:$PASS" -T /tmp/$HTMLLBLNAME "$BASE/remote.php/dav/files/$USER/$HTMLLBLNAME" > /dev/null
 HLPROP=$(curl -s -u "$USER:$PASS" -X PROPFIND -H 'Depth: 0' \
@@ -309,7 +309,7 @@ HLPROP=$(curl -s -u "$USER:$PASS" -X PROPFIND -H 'Depth: 0' \
     --data '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>' \
     "$BASE/remote.php/dav/files/$USER/$HTMLLBLNAME")
 HLID=$(printf '%s' "$HLPROP" | sed -n 's/.*<oc:fileid>\([0-9]*\)<\/oc:fileid>.*/\1/p')
-HL=$(curl -s -u "$USER:$PASS" "$BASE/apps/html_viewer/document/$HLID?mode=rendered&theme=light")
+HL=$(curl -s -u "$USER:$PASS" "$BASE/apps/filestead_reader/document/$HLID?mode=rendered&theme=light")
 check "$(missing "$HL" 'data:image/png')" "a diagram with an html label embeds no image"
 check "$(contains "$HL" 'md-diagram-failed')" "the refused html label diagram says so"
 curl -sf -u "$USER:$PASS" -X DELETE "$BASE/remote.php/dav/files/$USER/$HTMLLBLNAME" > /dev/null
@@ -320,10 +320,10 @@ rm -f /tmp/$HTMLLBLNAME
 WITHTAG=$(fetch "$FILEID" original)
 ETAG=$(printf '%s' "$WITHTAG" | tr -d '\r' | grep -i '^etag:' | head -n 1 | sed 's/^[Ee][Tt][Aa][Gg]: //')
 check "$([ -n "$ETAG" ] && echo 0 || echo 1)" "the document response carries an etag"
-NOTMOD=$(curl -s -i -u "$USER:$PASS" -H "If-None-Match: $ETAG" "$BASE/apps/html_viewer/document/$FILEID?mode=original")
+NOTMOD=$(curl -s -i -u "$USER:$PASS" -H "If-None-Match: $ETAG" "$BASE/apps/filestead_reader/document/$FILEID?mode=original")
 check "$(contains "$NOTMOD" 'HTTP/1.1 304')" "an unchanged file revalidates as 304"
 check "$(missing "$NOTMOD" 'Ueberschrift')" "the 304 carries no document body"
-FRESH=$(curl -s -i -u "$USER:$PASS" -H 'If-None-Match: "0000000000000000000000000000000000000000"' "$BASE/apps/html_viewer/document/$FILEID?mode=original")
+FRESH=$(curl -s -i -u "$USER:$PASS" -H 'If-None-Match: "0000000000000000000000000000000000000000"' "$BASE/apps/filestead_reader/document/$FILEID?mode=original")
 check "$(contains "$FRESH" 'HTTP/1.1 200')" "a stale etag gets the full document again"
 echo "checked limits"
 
@@ -336,7 +336,7 @@ check "$(contains "$BAD" 'content-security-policy: sandbox')" "error page is san
 BADMODE=$(fetch "$FILEID" raw)
 check "$(contains "$BADMODE" 'HTTP/1.1 400')" "unknown mode answers 400"
 
-ANON=$(curl -s -i "$BASE/apps/html_viewer/document/$FILEID?mode=original")
+ANON=$(curl -s -i "$BASE/apps/filestead_reader/document/$FILEID?mode=original")
 check "$(missing "$ANON" '<script>document.title')" "anonymous request does not receive the document"
 
 curl -sf -u "$USER:$PASS" -X DELETE "$BASE/remote.php/dav/files/$USER/$NAME" > /dev/null

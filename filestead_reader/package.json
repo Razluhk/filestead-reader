@@ -1,0 +1,23 @@
+{
+  "name": "filestead-reader-nextcloud",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@nextcloud/files": "4.0.0",
+    "@nextcloud/initial-state": "3.0.0",
+    "@nextcloud/l10n": "3.4.1",
+    "@nextcloud/router": "3.1.0"
+  },
+  "devDependencies": {
+    "vite": "8.1.5",
+    "vitest": "4.1.10"
+  },
+  "overrides": {
+    "minimatch": "10.2.6"
+  }
+}

@@ -8,7 +8,7 @@
 FAILURES=0
 
 for p in apps/files apps/spreed apps/dashboard apps/files/favorites settings/user; do
-    hit=$(curl -s -u admin:admin "http://localhost/$p/" | grep -o "html_viewer/js/main[^\"]*" | head -1)
+    hit=$(curl -s -u admin:admin "http://localhost/$p/" | grep -o "filestead_reader/js/main[^\"]*" | head -1)
     if [ -n "$hit" ]; then
         echo "ok   - $p loads $hit"
     else

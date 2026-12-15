@@ -1,0 +1,22 @@
+{
+    "name": "filestead-reader/nextcloud-app",
+    "description": "Vendored dependencies of the filestead_reader Nextcloud app",
+    "license": "AGPL-3.0-or-later",
+    "require": {
+        "league/commonmark": "^2.9",
+        "scrivo/highlight.php": "^9.18",
+        "symfony/yaml": "^7"
+    },
+    "autoload": {
+        "psr-4": {
+            "OCA\\FilesteadReader\\": "lib/"
+        }
+    },
+    "config": {
+        "vendor-dir": "composer",
+        "optimize-autoloader": false,
+        "platform": {
+            "php": "8.2"
+        }
+    }
+}

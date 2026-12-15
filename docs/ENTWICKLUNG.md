@@ -1,7 +1,7 @@
-# html_viewer - Markdown- und HTML-Leseansicht für Nextcloud
+# filestead_reader - Markdown- und HTML-Leseansicht für Nextcloud
 
 Store-Name seit 1.0.0 (2026-10-23): **Markdown and HTML Reader** (deutsch
-"Markdown- und HTML-Leseansicht"), Kennung weiterhin `html_viewer`, Autor Razluhk. Die App ist eine Leseansicht, kein Universalbetrachter: Markdown und HTML
+"Markdown- und HTML-Leseansicht"), Kennung weiterhin `filestead_reader`, Autor Razluhk. Die App ist eine Leseansicht, kein Universalbetrachter: Markdown und HTML
 werden auf dem Server gesetzt und ohne Skripte gezeigt.
 
 Nextcloud liefert HTML-Dateien bewusst nur als Download aus. Würde eine
@@ -32,7 +32,7 @@ Handler, der den Mimetype zuerst beansprucht hat, also Text. Deshalb registriert
 die App eine eigene Standardaktion mit `order: -100`: die Dateien-App sortiert
 die Aktionen nach `order` und nimmt die erste mit `default`, und die
 Viewer-Aktion trägt gar keine Ordnung (zählt als 0). Die Aktion ruft
-`OCA.Viewer.openWith('html_viewer', …)` und nagelt den Handler damit fest,
+`OCA.Viewer.openWith('filestead_reader', …)` und nagelt den Handler damit fest,
 statt sich auf die Registrierungsreihenfolge zu verlassen.
 
 **Bekannte Enge dabei:** `registerHandler()` in Viewer 6.0.0 überspringt jeden
@@ -49,14 +49,14 @@ Nachsehen.
 lassen will, setzt
 
 ```bash
-occ config:app:set html_viewer default_action --value=no
+occ config:app:set filestead_reader default_action --value=no
 ```
 
 Dann bleibt "In Leseansicht öffnen" ein Menüpunkt ohne Standard (order 50),
 der Klick läuft wie ohne die App. `LoadViewerScriptListener` liefert den
 Schalter als Initial State `default_action` auf jeder Seite, `src/main.js`
 liest ihn mit `loadState` (Vorgabe: an). Zurück mit `--value=yes` oder
-`occ config:app:delete html_viewer default_action`.
+`occ config:app:delete filestead_reader default_action`.
 
 ## Abgrenzung zu anderen Viewern (gemessen 2026-10-24 auf :8082)
 
@@ -175,7 +175,7 @@ Fremd-HTML.
 bleibt der Block ein hervorgehobener Codeblock; die App funktioniert
 unverändert weiter.
 
-Welche Systempakete die App erwartet, steht in `html_viewer/requirements.txt` -
+Welche Systempakete die App erwartet, steht in `filestead_reader/requirements.txt` -
 eine Zeile je Paket, mit dem Vermerk, ob es Pflicht oder optional ist. Die
 Datei ist die eine Liste, aus der sowohl der Mensch als auch das Skript liest:
 
@@ -235,7 +235,7 @@ unlesbar wird.
   stehen: gemeinsam kann sich das Dokument selbst aus der Sandbox nehmen. Die
   Tokens stehen an genau zwei Stellen und müssen synchron bleiben:
   `SandboxPolicy::SANDBOX_TOKENS` und `IFRAME_SANDBOX` in
-  `src/HtmlViewerComponent.js`.
+  `src/FilesteadReaderComponent.js`.
 - Die CSP wird als **roher Header** gesetzt, nicht über Nextclouds Policy-Objekt.
   Das Objekt kennt `sandbox` nicht, und `CSPMiddleware::afterController`
   verschmilzt jede Policy, die nicht exakt `EmptyContentSecurityPolicy` ist, mit
@@ -269,7 +269,7 @@ und ein Token-Konzept, und ist für eine Einzelinstanz meist überdimensioniert.
 ## Aufbau
 
 ```
-html_viewer/
+filestead_reader/
   appinfo/            info.xml, routes.php
   lib/AppInfo/        Application.php (App-ID, Mime-Listen, Größenlimit)
   lib/Controller/     DocumentController.php (Auslieferung, Modus je Dateityp)
@@ -283,7 +283,7 @@ html_viewer/
                       DocumentPath.php (Pfadauflösung, reine Zeichenkettenarbeit)
   lib/Listener/       LoadViewerScriptListener.php (lädt das Skript überall)
   src/                main.js (Viewer-Registrierung),
-                      HtmlViewerComponent.js (Vue-2-Komponente),
+                      FilesteadReaderComponent.js (Vue-2-Komponente),
                       urls.js, theme.js
   js/                 Build-Ergebnis, wird ausgeliefert
   composer/           mitgelieferte PHP-Abhängigkeiten (siehe unten)
@@ -310,9 +310,9 @@ Zwei Fallen dabei:
   ausschließlich `<app>/composer/autoload.php` (`OC_App::registerAutoloading`).
   Deshalb steht `"vendor-dir": "composer"` in der `composer.json`.
 - Sobald diese Datei existiert, registriert Nextcloud **keinen PSR-4-Fallback
-  mehr** für den App-Namespace. Die `composer.json` muss `OCA\HtmlViewer\`
+  mehr** für den App-Namespace. Die `composer.json` muss `OCA\FilesteadReader\`
   deshalb selbst auf `lib/` legen, sonst antwortet jede Route mit 500 und
-  `Class "OCA\HtmlViewer\Controller\DocumentController" does not exist`.
+  `Class "OCA\FilesteadReader\Controller\DocumentController" does not exist`.
 
 Aktualisieren (im Container, weil auf dem Host kein PHP liegt):
 
@@ -327,7 +327,7 @@ einem Sprung auf einen Vue-3-Viewer muss sie umgeschrieben werden.
 ## Bauen
 
 ```bash
-cd html_viewer
+cd filestead_reader
 npm install
 npm run build   # erzeugt js/main.js
 npm test
@@ -340,7 +340,7 @@ App-Version gecachte JS/CSS-Datei aus.
 ## Auf der Teststation ausrollen (:8082, Docker CE in WSL)
 
 ```bash
-wsl -d Ubuntu -- bash -lc 'rm -rf /tmp/hvdep && mkdir -p /tmp/hvdep && cp -r /mnt/f/Programme/html-viewer/html_viewer /tmp/hvdep/html_viewer && rm -rf /tmp/hvdep/html_viewer/node_modules && docker exec nextcloud-test-app rm -rf /var/www/html/custom_apps/html_viewer && docker cp /tmp/hvdep/html_viewer nextcloud-test-app:/var/www/html/custom_apps/html_viewer && docker exec nextcloud-test-app chown -R www-data:www-data /var/www/html/custom_apps/html_viewer && docker exec -u www-data nextcloud-test-app php occ app:enable html_viewer'
+wsl -d Ubuntu -- bash -lc 'rm -rf /tmp/hvdep && mkdir -p /tmp/hvdep && cp -r /mnt/f/Programme/filestead-reader/filestead_reader /tmp/hvdep/filestead_reader && rm -rf /tmp/hvdep/filestead_reader/node_modules && docker exec nextcloud-test-app rm -rf /var/www/html/custom_apps/filestead_reader && docker cp /tmp/hvdep/filestead_reader nextcloud-test-app:/var/www/html/custom_apps/filestead_reader && docker exec nextcloud-test-app chown -R www-data:www-data /var/www/html/custom_apps/filestead_reader && docker exec -u www-data nextcloud-test-app php occ app:enable filestead_reader'
 ```
 
 `custom_apps` ist Pflicht, `apps` ist nicht beschreibbar. Nach einer geänderten
@@ -367,7 +367,7 @@ verketten oder als Datei hineinkopieren.
 Danach der Smoke-Test:
 
 ```bash
-wsl -d Ubuntu -- bash -lc 'docker cp /mnt/f/Programme/html-viewer/scripts/smoke_teststation.sh nextcloud-test-app:/tmp/smoke.sh && docker exec nextcloud-test-app sh /tmp/smoke.sh'
+wsl -d Ubuntu -- bash -lc 'docker cp /mnt/f/Programme/filestead-reader/scripts/smoke_teststation.sh nextcloud-test-app:/tmp/smoke.sh && docker exec nextcloud-test-app sh /tmp/smoke.sh'
 ```
 
 ## Prüfstand
@@ -406,7 +406,7 @@ wsl -d Ubuntu -- bash -lc 'docker cp /mnt/f/Programme/html-viewer/scripts/smoke_
 
 ## Für den App Store packen
 
-`scripts/package_appstore.sh` baut `dist/html_viewer-<version>.tar.gz` über
+`scripts/package_appstore.sh` baut `dist/filestead_reader-<version>.tar.gz` über
 eine Einschlussliste (appinfo, lib, l10n, js, css, img, composer) - Quell- und
 Testdateien können so nie versehentlich mitreisen. Das Skript verweigert die
 Arbeit, wenn `js/main.js` älter ist als `src/`. Vor dem ersten Upload müssen
@@ -420,7 +420,7 @@ Store-Bildschirmfotos (1280 x 860) liegen in `docs/screenshots/`:
 `leseansicht-hell.png`, `leseansicht-dunkel.png` (Markdown-Leseansicht mit
 Kopfdaten, Inhaltsverzeichnis, Tabelle, Aufgaben) und `html-original.png`
 (HTML im Original-Modus). Stand 1.0.0 (2026-10-24): Tarball
-`dist/html_viewer-1.0.0.tar.gz` (688 KB), frisch auf :8082 installiert, Smoke
+`dist/filestead_reader-1.0.0.tar.gz` (688 KB), frisch auf :8082 installiert, Smoke
 69/69, PHP 35 + 146 + 15, vitest 51.
 
 Die Oberflächentexte sind seit der Store-Vorbereitung englische Quellstrings

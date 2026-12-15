@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Razluhk
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Installs the system packages listed in html_viewer/requirements.txt.
+# Installs the system packages listed in filestead_reader/requirements.txt.
 #
 # Run it INSIDE the container that serves Nextcloud, as root:
 #   docker cp scripts/install_requirements.sh nextcloud-test-app:/tmp/
@@ -25,10 +25,10 @@ fi
 # The requirements file lives next to the app, whether this script runs from
 # the repository or was copied into a container on its own.
 for candidate in \
-    "$(dirname "$0")/../html_viewer/requirements.txt" \
+    "$(dirname "$0")/../filestead_reader/requirements.txt" \
     "$(dirname "$0")/requirements.txt" \
-    "/var/www/html/custom_apps/html_viewer/requirements.txt" \
-    "/var/www/html/apps/html_viewer/requirements.txt"
+    "/var/www/html/custom_apps/filestead_reader/requirements.txt" \
+    "/var/www/html/apps/filestead_reader/requirements.txt"
 do
     if [ -f "$candidate" ]; then
         REQUIREMENTS="$candidate"

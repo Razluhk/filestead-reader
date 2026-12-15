@@ -1,4 +1,4 @@
-# Markdown and HTML Reader for Nextcloud
+# Filestead Reader for Nextcloud (Markdown and HTML)
 
 A reading view for Markdown and HTML files in Nextcloud. Files are typeset on the
 server and shown without running any script from the document.
@@ -87,12 +87,12 @@ The PHP libraries the app needs (`league/commonmark`, `scrivo/highlight.php`,
 ## Installation
 
 The app is not listed in the Nextcloud App Store yet, and there is no packaged release
-yet. Install it from this repository: copy the `html_viewer` folder (it holds the
+yet. Install it from this repository: copy the `filestead_reader` folder (it holds the
 complete app, including the built script and the PHP libraries) into the `custom_apps`
 directory of your Nextcloud and enable it:
 
 ```
-occ app:enable html_viewer
+occ app:enable filestead_reader
 ```
 
 ## Configuration
@@ -101,16 +101,16 @@ By default a click on a Markdown or HTML file opens the reading view. To leave t
 click with the Text app and keep the reading view as a menu entry only:
 
 ```
-occ config:app:set html_viewer default_action --value=no
+occ config:app:set filestead_reader default_action --value=no
 ```
 
 Back to the default with `--value=yes` or
-`occ config:app:delete html_viewer default_action`.
+`occ config:app:delete filestead_reader default_action`.
 
 ## Development and tests
 
 ```
-cd html_viewer
+cd filestead_reader
 npm install
 npm run build   # writes js/main.js
 npm test
@@ -133,4 +133,4 @@ the notes from testing are in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md) (German
 ## Licence
 
 AGPL-3.0-or-later, see [COPYING](COPYING). The licences of the shipped libraries are
-in their folders under `html_viewer/composer`.
+in their folders under `filestead_reader/composer`.

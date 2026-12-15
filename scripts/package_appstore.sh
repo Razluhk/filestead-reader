@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2026 Razluhk
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Builds the App Store tarball for the html_viewer app.
+# Builds the App Store tarball for the filestead_reader app.
 #
 # Packs by include list on purpose: an exclude list would one day forget a new
 # development directory, an include list can only ever ship what is named here.
@@ -11,12 +11,12 @@
 # bundle, styles, icons and the vendored composer/ dependencies.
 #
 # Usage: scripts/package_appstore.sh
-# Output: dist/html_viewer-<version>.tar.gz
+# Output: dist/filestead_reader-<version>.tar.gz
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP=html_viewer
+APP=filestead_reader
 
 VERSION=$(sed -n 's/.*<version>\([^<]*\)<\/version>.*/\1/p' "$ROOT/$APP/appinfo/info.xml" | head -n 1)
 if [ -z "$VERSION" ]; then
