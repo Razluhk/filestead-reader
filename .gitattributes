@@ -1,0 +1,4 @@
+# Third-party libraries bundled with the app (installed by Composer).
+# They ship with the app but are not our code, so GitHub's language
+# statistics leave them out.
+filestead_reader/composer/** linguist-vendored
