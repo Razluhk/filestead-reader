@@ -1,0 +1,16 @@
+name: Idea
+description: Something that would make reading Markdown or HTML files in Nextcloud nicer.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Some things are left out on purpose, such as JavaScript and images from
+        other servers. The README lists them under "Limits by design".
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like to have
+      description: What are you reading in Nextcloud, and what gets in your way today?
+    validations:
+      required: true
