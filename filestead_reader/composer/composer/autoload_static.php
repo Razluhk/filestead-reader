@@ -26,7 +26,7 @@ class ComposerStaticInit2b27369d8be8ccc4f0c200509c0f33c4
         ),
         'O' =>
         array (
-            'OCA\\FilesteadReader\\' => 15,
+            'OCA\\FilesteadReader\\' => 20,
         ),
         'N' =>
         array (
